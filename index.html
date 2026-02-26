@@ -1,0 +1,2159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestão de Termo de Intenção de Projetos (TIP)</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --verde-escuro: #1B5E20;
+            --verde-medio: #2E7D32;
+            --verde-claro: #4CAF50;
+            --azul-escuro: #0D47A1;
+            --azul-medio: #1565C0;
+            --azul-claro: #1976D2;
+            --branco: #FFFFFF;
+            --cinza-claro: #F5F5F5;
+            --cinza-borda: #E0E0E0;
+            --texto-escuro: #333333;
+            --vermelho: #C62828;
+            --laranja: #EF6C00;
+        }
+
+        body {
+            background: var(--branco);
+            font-size: 11px;
+            color: var(--texto-escuro);
+            line-height: 1.4;
+        }
+
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--verde-escuro), var(--azul-escuro));
+            padding: 15px;
+        }
+
+        .login-box {
+            background: var(--branco);
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 320px;
+        }
+
+        .login-box .logo {
+            text-align: center;
+            font-size: 2.5rem;
+            color: var(--verde-escuro);
+            margin-bottom: 8px;
+        }
+
+        .login-box h1 {
+            color: var(--verde-escuro);
+            text-align: center;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .login-box h2 {
+            color: var(--azul-escuro);
+            text-align: center;
+            font-size: 11px;
+            font-weight: 500;
+            margin-bottom: 18px;
+        }
+
+        .form-group {
+            margin-bottom: 10px;
+        }
+
+        .form-group label {
+            display: block;
+            color: var(--verde-escuro);
+            margin-bottom: 3px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 6px 8px;
+            border: 1px solid var(--cinza-borda);
+            border-radius: 4px;
+            font-size: 11px;
+            background: var(--branco);
+            color: var(--texto-escuro);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--azul-medio);
+            outline: none;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 10px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover { opacity: 0.9; }
+        .btn-primary { background: var(--azul-medio); color: var(--branco); }
+        .btn-success { background: var(--verde-medio); color: var(--branco); }
+        .btn-warning { background: var(--laranja); color: var(--branco); }
+        .btn-danger { background: var(--vermelho); color: var(--branco); }
+        .btn-secondary { background: #757575; color: var(--branco); }
+        .btn-block { width: 100%; justify-content: center; }
+        .btn-sm { padding: 4px 8px; font-size: 9px; }
+
+        .app-container {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 180px;
+            height: 100vh;
+            background: linear-gradient(180deg, var(--verde-escuro), var(--azul-escuro));
+            overflow-y: auto;
+            z-index: 1000;
+        }
+
+        .sidebar-header {
+            text-align: center;
+            padding: 12px 8px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar-header .user-icon {
+            font-size: 1.8rem;
+            color: var(--branco);
+            margin-bottom: 5px;
+        }
+
+        .sidebar-header h1 {
+            color: var(--branco);
+            font-size: 10px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .sidebar-header .user-info {
+            color: rgba(255,255,255,0.8);
+            font-size: 9px;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 8px 0;
+        }
+
+        .nav-item {
+            margin: 1px 6px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 10px;
+            color: rgba(255,255,255,0.9);
+            text-decoration: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 10px;
+            transition: background 0.2s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: rgba(255,255,255,0.15);
+        }
+
+        .nav-link i {
+            width: 14px;
+            text-align: center;
+            font-size: 11px;
+        }
+
+        .nav-submenu {
+            list-style: none;
+            padding-left: 8px;
+            display: none;
+        }
+
+        .nav-submenu.show { display: block; }
+
+        .nav-submenu .nav-link {
+            padding: 5px 8px;
+            font-size: 9px;
+        }
+
+        .logout-section {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 8px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .main-content {
+            margin-left: 180px;
+            padding: 12px;
+            min-height: 100vh;
+            background: var(--branco);
+        }
+
+        .page-header {
+            background: var(--cinza-claro);
+            padding: 10px 12px;
+            border-radius: 4px;
+            margin-bottom: 12px;
+            border-left: 3px solid var(--verde-medio);
+        }
+
+        .page-header h2 {
+            color: var(--verde-escuro);
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .page-header h2 i {
+            color: var(--azul-medio);
+        }
+
+        .card {
+            background: var(--branco);
+            border-radius: 4px;
+            padding: 12px;
+            margin-bottom: 12px;
+            border: 1px solid var(--cinza-borda);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--cinza-borda);
+        }
+
+        .card-header h3 {
+            color: var(--azul-escuro);
+            font-size: 11px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .card-header h3 i {
+            color: var(--verde-medio);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 10px;
+        }
+
+        .data-table th {
+            background: var(--verde-escuro);
+            color: var(--branco);
+            padding: 6px 8px;
+            text-align: left;
+            font-weight: 500;
+            font-size: 9px;
+        }
+
+        .data-table td {
+            padding: 6px 8px;
+            border-bottom: 1px solid var(--cinza-borda);
+            color: var(--texto-escuro);
+        }
+
+        .data-table tr:hover {
+            background: var(--cinza-claro);
+        }
+
+        .grid-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 9px;
+        }
+
+        .grid-table th {
+            background: var(--azul-escuro);
+            color: var(--branco);
+            padding: 5px 6px;
+            text-align: left;
+            font-weight: 500;
+            font-size: 8px;
+        }
+
+        .grid-table td {
+            padding: 3px 4px;
+            border-bottom: 1px solid var(--cinza-borda);
+            vertical-align: middle;
+        }
+
+        .grid-table input,
+        .grid-table select {
+            padding: 3px 4px;
+            font-size: 9px;
+            border: 1px solid var(--cinza-borda);
+            border-radius: 3px;
+            width: 100%;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 3px 5px;
+            border-radius: 3px;
+            font-size: 11px;
+            transition: all 0.2s;
+        }
+
+        .icon-btn:hover {
+            background: var(--cinza-claro);
+        }
+
+        .icon-btn.edit { color: var(--azul-medio); }
+        .icon-btn.delete { color: var(--vermelho); }
+        .icon-btn.view { color: var(--verde-escuro); }
+        .icon-btn.pdf { color: #C62828; }
+        .icon-btn.approve { color: #2E7D32; }
+        .icon-btn.reject { color: #C62828; }
+        .icon-btn.send { color: var(--laranja); }
+        .icon-btn.add { color: var(--verde-medio); }
+
+        .actions-cell {
+            display: flex;
+            gap: 2px;
+            flex-wrap: wrap;
+        }
+
+        .status-badge {
+            padding: 2px 6px;
+            border-radius: 8px;
+            font-size: 8px;
+            font-weight: 600;
+        }
+
+        .status-rascunho { background: #E0E0E0; color: #424242; }
+        .status-pendente-gestor { background: #FFE0B2; color: #E65100; }
+        .status-anuência-gestor { background: #FFF9C4; color: #F57F17; }
+        .status-enviado-cti { background: #BBDEFB; color: #0D47A1; }
+        .status-em-análise { background: #B3E5FC; color: #01579B; }
+        .status-pendente-adhoc { background: #E1BEE7; color: #6A1B9A; }
+        .status-aprovado { background: #C8E6C9; color: #1B5E20; }
+        .status-aprovado-com-ajustes { background: #DCEDC8; color: #33691E; }
+        .status-reprovado { background: #FFCDD2; color: #B71C1C; }
+        .status-necessidade-de-ajuste { background: #FFCCBC; color: #BF360C; }
+
+        .profile-badges {
+            display: flex;
+            gap: 2px;
+            flex-wrap: wrap;
+        }
+
+        .profile-badge {
+            padding: 1px 5px;
+            border-radius: 6px;
+            font-size: 7px;
+            font-weight: 600;
+        }
+
+        .profile-solicitante { background: #BBDEFB; color: #0D47A1; }
+        .profile-empregados { background: #C8E6C9; color: #1B5E20; }
+        .profile-cti { background: #FFCDD2; color: #B71C1C; }
+        .profile-ad-hoc { background: #E1BEE7; color: #6A1B9A; }
+        .profile-parceiros { background: #D1C4E9; color: #4A148C; }
+        .profile-gestor { background: #FFE0B2; color: #E65100; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .modal.show { display: flex; }
+
+        .modal-content {
+            background: var(--branco);
+            border-radius: 6px;
+            width: 100%;
+            max-width: 450px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-content.modal-lg {
+            max-width: 900px;
+            max-height: 90vh;
+        }
+
+        .modal-header {
+            padding: 10px 12px;
+            background: var(--verde-escuro);
+            border-radius: 6px 6px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .modal-header h3 {
+            color: var(--branco);
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+            color: var(--branco);
+        }
+
+        .modal-body { padding: 12px; }
+
+        .modal-footer {
+            padding: 10px 12px;
+            border-top: 1px solid var(--cinza-borda);
+            display: flex;
+            justify-content: flex-end;
+            gap: 6px;
+            background: var(--cinza-claro);
+            position: sticky;
+            bottom: 0;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 18px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 5px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--azul-medio);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 10px;
+            padding: 8px 10px;
+            background: var(--cinza-claro);
+            border-radius: 4px;
+            font-size: 10px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -16px;
+            top: 10px;
+            width: 8px;
+            height: 8px;
+            background: var(--verde-medio);
+            border-radius: 50%;
+        }
+
+        .timeline-date {
+            color: var(--azul-escuro);
+            font-size: 9px;
+            font-weight: 600;
+        }
+
+        .timeline-status {
+            color: var(--verde-escuro);
+            font-weight: 600;
+            margin: 2px 0;
+        }
+
+        .timeline-location {
+            color: #666;
+            font-size: 9px;
+        }
+
+        .parecer-section {
+            background: var(--cinza-claro);
+            border-radius: 4px;
+            padding: 10px;
+            margin-top: 10px;
+        }
+
+        .parecer-section h4 {
+            color: var(--azul-escuro);
+            font-size: 10px;
+            margin-bottom: 8px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid var(--verde-medio);
+        }
+
+        .parecer-item {
+            background: var(--branco);
+            padding: 8px;
+            border-radius: 4px;
+            margin-bottom: 6px;
+            border-left: 3px solid var(--verde-medio);
+            font-size: 10px;
+        }
+
+        .parecer-item h5 {
+            color: var(--verde-escuro);
+            font-size: 10px;
+            margin-bottom: 4px;
+        }
+
+        .parecer-meta {
+            font-size: 8px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .checkbox-group, .radio-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .checkbox-item, .radio-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 10px;
+        }
+
+        .checkbox-item input, .radio-item input {
+            width: 12px;
+            height: 12px;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 6px;
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid var(--cinza-borda);
+            flex-wrap: wrap;
+        }
+
+        .alert {
+            padding: 8px 10px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            font-size: 10px;
+        }
+
+        .alert-error { background: #FFCDD2; color: #B71C1C; }
+        .alert-success { background: #C8E6C9; color: #1B5E20; }
+
+        .hidden { display: none !important; }
+
+        select[multiple] {
+            height: 60px;
+            font-size: 10px;
+        }
+
+        /* Visualização detalhada */
+        .detail-section {
+            margin-bottom: 15px;
+            border: 1px solid var(--cinza-borda);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .detail-section-header {
+            background: var(--verde-escuro);
+            color: var(--branco);
+            padding: 8px 12px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .detail-section-body {
+            padding: 10px 12px;
+            background: var(--branco);
+        }
+
+        .detail-row {
+            display: flex;
+            margin-bottom: 6px;
+            font-size: 10px;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: var(--azul-escuro);
+            min-width: 140px;
+        }
+
+        .detail-value {
+            color: var(--texto-escuro);
+            flex: 1;
+        }
+
+        .detail-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 9px;
+            margin-top: 5px;
+        }
+
+        .detail-table th {
+            background: var(--azul-medio);
+            color: var(--branco);
+            padding: 5px 8px;
+            text-align: left;
+            font-size: 8px;
+        }
+
+        .detail-table td {
+            padding: 5px 8px;
+            border-bottom: 1px solid var(--cinza-borda);
+        }
+
+        .status-header {
+            text-align: center;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--verde-medio);
+        }
+
+        .status-header h2 {
+            color: var(--verde-escuro);
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <!-- LOGIN -->
+    <div id="loginScreen" class="login-container">
+        <div class="login-box">
+            <div class="logo"><i class="fas fa-project-diagram"></i></div>
+            <h1>Gestão de Termo de Intenção de Projetos</h1>
+            <h2>(TIP)</h2>
+            <div id="loginAlert" class="alert hidden"></div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label><i class="fas fa-user"></i> Usuário</label>
+                    <input type="text" id="loginUser" required placeholder="Digite seu usuário">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-lock"></i> Senha</label>
+                    <input type="password" id="loginPass" required placeholder="Digite sua senha">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="fas fa-sign-in-alt"></i> Entrar
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- APLICAÇÃO -->
+    <div id="appContainer" class="app-container">
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <div class="user-icon"><i class="fas fa-user-circle"></i></div>
+                <h1>Gestão de TIP</h1>
+                <div class="user-info">
+                    <span id="currentUserName">Usuário</span>
+                    <div id="currentUserProfiles" class="profile-badges" style="justify-content: center; margin-top: 4px;"></div>
+                </div>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item" id="menuFormulario">
+                    <a class="nav-link" onclick="showPage('formProposta')">
+                        <i class="fas fa-file-alt"></i> Formulário da Proposta
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" onclick="showPage('listaPropostas')">
+                        <i class="fas fa-list-alt"></i> Lista das Propostas
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" onclick="showPage('localizacaoTip')">
+                        <i class="fas fa-map-marker-alt"></i> Localização do TIP
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" onclick="toggleSubmenu('cadastrosSubmenu')">
+                        <i class="fas fa-database"></i> Cadastros
+                        <i class="fas fa-chevron-down" style="margin-left: auto; font-size: 8px;"></i>
+                    </a>
+                    <ul id="cadastrosSubmenu" class="nav-submenu">
+                        <li class="nav-item"><a class="nav-link" onclick="showPage('cadUsuarios')"><i class="fas fa-users"></i> Usuários</a></li>
+                        <li class="nav-item"><a class="nav-link" onclick="showPage('cadInstSolicitante')"><i class="fas fa-building"></i> Inst. Solicitante</a></li>
+                        <li class="nav-item"><a class="nav-link" onclick="showPage('cadParticipante')"><i class="fas fa-handshake"></i> Participante</a></li>
+                        <li class="nav-item"><a class="nav-link" onclick="showPage('cadFonteFinanciadora')"><i class="fas fa-money-bill-wave"></i> Fonte Financiadora</a></li>
+                        <li class="nav-item"><a class="nav-link" onclick="showPage('cadAlinhamento')"><i class="fas fa-bullseye"></i> Alinhamento Estratégico</a></li>
+                    </ul>
+                </li>
+            </ul>
+            <div class="logout-section">
+                <button class="btn btn-danger btn-block btn-sm" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Sair
+                </button>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <!-- FORMULÁRIO DA PROPOSTA -->
+            <div id="pageFormProposta" class="page hidden">
+                <div class="page-header">
+                    <h2><i class="fas fa-file-alt"></i> Formulário da Proposta - TIP</h2>
+                </div>
+                <form id="propostaForm">
+                    <input type="hidden" id="propostaId">
+                    <input type="hidden" id="propostaStatus" value="Rascunho">
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-info-circle"></i> Dados Básicos</h3>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Solicitante *</label>
+                                <select id="propSolicitante" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label>Instituição Solicitante *</label>
+                                <select id="propInstSolicitante" required></select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Título da Proposta *</label>
+                            <input type="text" id="propTitulo" required placeholder="Digite o título">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Alinhamento Estratégico *</label>
+                                <select id="propAlinhamento" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label>Prazo de Execução (meses) *</label>
+                                <input type="number" id="propPrazo" required min="1" placeholder="Ex: 12">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Objetivo *</label>
+                            <textarea id="propObjetivo" rows="2" required placeholder="Descreva o objetivo"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Problemas/Oportunidades *</label>
+                            <textarea id="propProblemas" rows="2" required placeholder="Descreva os problemas ou oportunidades"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-trophy"></i> Principais Resultados a Serem Entregues</h3>
+                        </div>
+                        <table class="grid-table">
+                            <thead>
+                                <tr>
+                                    <th>Tipo Resultado</th>
+                                    <th>TRL</th>
+                                    <th>Descrição</th>
+                                    <th>Benefícios do Resultado</th>
+                                    <th>Mês Prev. Entrega</th>
+                                    <th style="width:60px">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="resultadosGrid"></tbody>
+                        </table>
+                        <div style="margin-top:8px;">
+                            <button type="button" class="btn btn-success btn-sm" onclick="addResultadoRow()">
+                                <i class="fas fa-plus"></i> Adicionar Resultado
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-handshake"></i> Instituições Participantes Previstas</h3>
+                        </div>
+                        <table class="grid-table">
+                            <thead>
+                                <tr>
+                                    <th>Instituição Participante</th>
+                                    <th>Responsabilidades no Projeto</th>
+                                    <th style="width:60px">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="instituicoesGrid"></tbody>
+                        </table>
+                        <div style="margin-top:8px;">
+                            <button type="button" class="btn btn-success btn-sm" onclick="addInstituicaoRow()">
+                                <i class="fas fa-plus"></i> Adicionar Instituição
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-money-bill-wave"></i> Orçamento e Fontes de Recursos</h3>
+                        </div>
+                        <table class="grid-table">
+                            <thead>
+                                <tr>
+                                    <th>Fonte Financiadora</th>
+                                    <th>Valor Estimado (R$)</th>
+                                    <th>%</th>
+                                    <th>Já tem Edital?</th>
+                                    <th style="width:60px">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="orcamentoGrid"></tbody>
+                        </table>
+                        <div style="margin-top:8px;">
+                            <button type="button" class="btn btn-success btn-sm" onclick="addOrcamentoRow()">
+                                <i class="fas fa-plus"></i> Adicionar Fonte
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-exclamation-triangle"></i> Riscos</h3>
+                        </div>
+                        <table class="grid-table">
+                            <thead>
+                                <tr>
+                                    <th>Descrição do Risco</th>
+                                    <th>Probabilidade</th>
+                                    <th>Impacto</th>
+                                    <th>Resposta</th>
+                                    <th style="width:60px">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="riscosGrid"></tbody>
+                        </table>
+                        <div style="margin-top:8px;">
+                            <button type="button" class="btn btn-success btn-sm" onclick="addRiscoRow()">
+                                <i class="fas fa-plus"></i> Adicionar Risco
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-users"></i> Equipe do Projeto</h3>
+                        </div>
+                        <div class="form-group">
+                            <label>Selecione os membros (Empregados e Parceiros)</label>
+                            <select id="propEquipe" multiple></select>
+                        </div>
+                    </div>
+
+                    <div id="pareceresSection" class="card hidden">
+                        <div class="card-header">
+                            <h3><i class="fas fa-comments"></i> Pareceres</h3>
+                        </div>
+                        <div id="pareceresContainer"></div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="salvarRascunho()">
+                            <i class="fas fa-save"></i> Salvar Rascunho
+                        </button>
+                        <button type="button" id="btnEnviarGestor" class="btn btn-warning" onclick="enviarParaGestor()">
+                            <i class="fas fa-paper-plane"></i> Enviar p/ Gestor
+                        </button>
+                        <button type="button" id="btnEnviarCTI" class="btn btn-primary hidden" onclick="enviarParaCTI()">
+                            <i class="fas fa-paper-plane"></i> Enviar p/ CTI
+                        </button>
+                        <button type="button" id="btnEnviarCTIDireto" class="btn btn-primary hidden" onclick="enviarParaCTIDireto()">
+                            <i class="fas fa-forward"></i> Enviar Direto p/ CTI
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- LISTA DAS PROPOSTAS -->
+            <div id="pageListaPropostas" class="page hidden">
+                <div class="page-header">
+                    <h2><i class="fas fa-list-alt"></i> Lista das Propostas</h2>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-filter"></i> Filtros</h3>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Status</label>
+                            <select id="filtroStatus">
+                                <option value="">Todos</option>
+                                <option value="Rascunho">Rascunho</option>
+                                <option value="Pendente Gestor">Pendente Gestor</option>
+                                <option value="Anuência Gestor">Anuência Gestor</option>
+                                <option value="Enviado CTI">Enviado CTI</option>
+                                <option value="Pendente AdHoc">Pendente AdHoc</option>
+                                <option value="Aprovado">Aprovado</option>
+                                <option value="Reprovado">Reprovado</option>
+                                <option value="Necessidade de Ajuste">Necessidade de Ajuste</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Pesquisar</label>
+                            <input type="text" id="filtroPesquisa" placeholder="Título ou solicitante...">
+                        </div>
+                        <div class="form-group" style="display: flex; align-items: flex-end;">
+                            <button class="btn btn-primary btn-sm" onclick="filtrarPropostas()">
+                                <i class="fas fa-search"></i> Pesquisar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-table"></i> Propostas</h3>
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Título</th>
+                                    <th>Solicitante</th>
+                                    <th>Status</th>
+                                    <th>Data</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="propostasTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LOCALIZAÇÃO DO TIP -->
+            <div id="pageLocalizacaoTip" class="page hidden">
+                <div class="page-header">
+                    <h2><i class="fas fa-map-marker-alt"></i> Localização do TIP</h2>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-search"></i> Selecionar Proposta</h3>
+                    </div>
+                    <div class="form-group">
+                        <label>Proposta</label>
+                        <select id="selectPropostaHistorico" onchange="mostrarHistorico()">
+                            <option value="">Selecione...</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="historicoContainer" class="card hidden">
+                    <div class="card-header">
+                        <h3><i class="fas fa-history"></i> Histórico de Trâmite</h3>
+                    </div>
+                    <div id="historicoTimeline" class="timeline"></div>
+                </div>
+            </div>
+
+            <!-- CADASTROS -->
+            <div id="pageCadUsuarios" class="page hidden">
+                <div class="page-header">
+                    <h2><i class="fas fa-users"></i> Cadastro de Usuários</h2>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3><i class="fas fa-user-plus"></i> Novo Usuário</h3></div>
+                    <form id="usuarioForm">
+                        <input type="hidden" id="usuarioId">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Nome *</label>
+                                <input type="text" id="usuarioNome" required placeholder="Nome">
+                            </div>
+                            <div class="form-group">
+                                <label>Login *</label>
+                                <input type="text" id="usuarioLogin" required placeholder="Login">
+                            </div>
+                            <div class="form-group">
+                                <label>Senha *</label>
+                                <input type="password" id="usuarioSenha" required placeholder="Senha">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Perfis *</label>
+                            <div class="checkbox-group">
+                                <label class="checkbox-item"><input type="checkbox" name="perfil" value="Solicitante"> Solicitante</label>
+                                <label class="checkbox-item"><input type="checkbox" name="perfil" value="Empregados"> Empregados</label>
+                                <label class="checkbox-item"><input type="checkbox" name="perfil" value="CTI"> CTI</label>
+                                <label class="checkbox-item"><input type="checkbox" name="perfil" value="Ad Hoc"> Ad Hoc</label>
+                                <label class="checkbox-item"><input type="checkbox" name="perfil" value="Parceiros"> Parceiros</label>
+                                <label class="checkbox-item"><input type="checkbox" name="perfil" value="Gestor"> Gestor</label>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-secondary" onclick="limparFormUsuario()"><i class="fas fa-eraser"></i> Limpar</button>
+                            <button type="submit" class="btn btn-success"><i class="fas fa-save"></i> Salvar</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3><i class="fas fa-list"></i> Usuários Cadastrados</h3></div>
+                    <table class="data-table">
+                        <thead><tr><th>ID</th><th>Nome</th><th>Login</th><th>Perfis</th><th>Ações</th></tr></thead>
+                        <tbody id="usuariosTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="pageCadInstSolicitante" class="page hidden">
+                <div class="page-header"><h2><i class="fas fa-building"></i> Cadastro de Instituição Solicitante</h2></div>
+                <div class="card">
+                    <div class="card-header"><h3><i class="fas fa-plus-circle"></i> Nova Instituição</h3></div>
+                    <form id="instSolicitanteForm">
+                        <input type="hidden" id="instSolicitanteId">
+                        <div class="form-row">
+                            <div class="form-group"><label>Nome *</label><input type="text" id="instSolicitanteNome" required placeholder="Nome"></div>
+                            <div class="form-group"><label>Sigla</label><input type="text" id="instSolicitanteSigla" placeholder="Sigla"></div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-secondary" onclick="limparFormInstSolicitante()"><i class="fas fa-eraser"></i> Limpar</button>
+                            <button type="submit" class="btn btn-success"><i class="fas fa-save"></i> Salvar</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3><i class="fas fa-list"></i> Instituições</h3></div>
+                    <table class="data-table"><thead><tr><th>ID</th><th>Nome</th><th>Sigla</th><th>Ações</th></tr></thead><tbody id="instSolicitanteTableBody"></tbody></table>
+                </div>
+            </div>
+
+            <div id="pageCadParticipante" class="page hidden">
+                <div class="page-header"><h2><i class="fas fa-handshake"></i> Cadastro de Participante</h2></div>
+                <div class="card">
+                    <div class="card-header"><h3><i class="fas fa-plus-circle"></i> Novo Participante</h3></div>
+                    <form id="participanteForm">
+                        <input type="hidden" id="participanteId">
+                        <div class="form-row">
+                            <div class="form-group"><label>Nome *</label><input type="text" id="participanteNome" required placeholder="Nome"></div>
+                            <div class="form-group"><label>Sigla</label><input type="text" id="participanteSigla" placeholder="Sigla"></div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-secondary" onclick="limparFormParticipante()"><i class="fas fa-eraser"></i> Limpar</button>
+                            <button type="submit" class="btn btn-success"><i class="fas fa-save"></i> Salvar</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3><i class="fas fa-list"></i> Participantes</h3></div>
+                    <table class="data-table"><thead><tr><th>ID</th><th>Nome</th><th>Sigla</th><th>Ações</th></tr></thead><tbody id="participanteTableBody"></tbody></table>
+                </div>
+            </div>
+
+            <div id="pageCadFonteFinanciadora" class="page hidden">
+                <div class="page-header"><h2><i class="fas fa-money-bill-wave"></i> Cadastro de Fonte Financiadora</h2></div>
+                <div class="card">
+                    <div class="card-header"><h3><i class="fas fa-plus-circle"></i> Nova Fonte</h3></div>
+                    <form id="fonteFinanciadoraForm">
+                        <input type="hidden" id="fonteFinanciadoraId">
+                        <div class="form-row">
+                            <div class="form-group"><label>Nome *</label><input type="text" id="fonteFinanciadoraNome" required placeholder="Nome"></div>
+                            <div class="form-group"><label>Tipo</label><select id="fonteFinanciadoraTipo"><option value="">Selecione...</option><option value="Pública">Pública</option><option value="Privada">Privada</option><option value="Mista">Mista</option></select></div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-secondary" onclick="limparFormFonteFinanciadora()"><i class="fas fa-eraser"></i> Limpar</button>
+                            <button type="submit" class="btn btn-success"><i class="fas fa-save"></i> Salvar</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3><i class="fas fa-list"></i> Fontes</h3></div>
+                    <table class="data-table"><thead><tr><th>ID</th><th>Nome</th><th>Tipo</th><th>Ações</th></tr></thead><tbody id="fonteFinanciadoraTableBody"></tbody></table>
+                </div>
+            </div>
+
+            <div id="pageCadAlinhamento" class="page hidden">
+                <div class="page-header"><h2><i class="fas fa-bullseye"></i> Cadastro de Alinhamento Estratégico</h2></div>
+                <div class="card">
+                    <div class="card-header"><h3><i class="fas fa-plus-circle"></i> Novo Alinhamento</h3></div>
+                    <form id="alinhamentoForm">
+                        <input type="hidden" id="alinhamentoId">
+                        <div class="form-group"><label>Descrição *</label><input type="text" id="alinhamentoDescricao" required placeholder="Descrição"></div>
+                        <div class="form-group"><label>Objetivo</label><textarea id="alinhamentoObjetivo" rows="2" placeholder="Objetivo"></textarea></div>
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-secondary" onclick="limparFormAlinhamento()"><i class="fas fa-eraser"></i> Limpar</button>
+                            <button type="submit" class="btn btn-success"><i class="fas fa-save"></i> Salvar</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3><i class="fas fa-list"></i> Alinhamentos</h3></div>
+                    <table class="data-table"><thead><tr><th>ID</th><th>Descrição</th><th>Objetivo</th><th>Ações</th></tr></thead><tbody id="alinhamentoTableBody"></tbody></table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAIS -->
+    <div id="modalParecerGestor" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-comment-alt"></i> Parecer do Gestor</h3>
+                <button class="modal-close" onclick="closeModal('modalParecerGestor')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="parecerGestorPropostaId">
+                <div class="form-group"><label>Parecer *</label><textarea id="parecerGestorTexto" rows="4" placeholder="Digite seu parecer..."></textarea></div>
+                <div class="form-group">
+                    <label>Decisão *</label>
+                    <div class="radio-group">
+                        <label class="radio-item"><input type="radio" name="parecerGestorDecisao" value="Anuência"> Conceder Anuência</label>
+                        <label class="radio-item"><input type="radio" name="parecerGestorDecisao" value="Ajustes"> Solicitar Ajustes</label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('modalParecerGestor')">Cancelar</button>
+                <button class="btn btn-success" onclick="salvarParecerGestor()">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalParecerAdHoc" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-user-check"></i> Parecer Ad Hoc</h3>
+                <button class="modal-close" onclick="closeModal('modalParecerAdHoc')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="parecerAdHocPropostaId">
+                <div class="form-group"><label>Parecer *</label><textarea id="parecerAdHocTexto" rows="4" placeholder="Digite seu parecer..."></textarea></div>
+                <div class="form-group">
+                    <label>Decisão *</label>
+                    <div class="radio-group">
+                        <label class="radio-item"><input type="radio" name="parecerAdHocDecisao" value="Aprovada"> Aprovada</label>
+                        <label class="radio-item"><input type="radio" name="parecerAdHocDecisao" value="Aprovada com Ajustes"> Aprovada com Ajustes</label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('modalParecerAdHoc')">Cancelar</button>
+                <button class="btn btn-success" onclick="salvarParecerAdHoc()">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalEnviarAdHoc" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-paper-plane"></i> Enviar para Ad Hoc</h3>
+                <button class="modal-close" onclick="closeModal('modalEnviarAdHoc')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="enviarAdHocPropostaId">
+                <div class="form-group">
+                    <label>Selecione o(s) Revisor(es) *</label>
+                    <select id="selectAdHoc" multiple></select>
+                    <small style="color: #666; font-size: 9px;">Ctrl+Click para múltiplos</small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('modalEnviarAdHoc')">Cancelar</button>
+                <button class="btn btn-success" onclick="enviarParaAdHoc()">Enviar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalVisualizarProposta" class="modal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h3><i class="fas fa-eye"></i> Visualização Completa do TIP</h3>
+                <button class="modal-close" onclick="closeModal('modalVisualizarProposta')">&times;</button>
+            </div>
+            <div class="modal-body" id="visualizarPropostaContent"></div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="exportarPDFFromModal()"><i class="fas fa-file-pdf"></i> Exportar PDF</button>
+                <button class="btn btn-secondary" onclick="closeModal('modalVisualizarProposta')">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalCTIAcoes" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-cogs"></i> Ação do CTI</h3>
+                <button class="modal-close" onclick="closeModal('modalCTIAcoes')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="ctiAcaoPropostaId">
+                <input type="hidden" id="ctiAcaoTipo">
+                <div class="form-group"><label>Parecer do CTI</label><textarea id="ctiAcaoParecer" rows="3" placeholder="Digite o parecer..."></textarea></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('modalCTIAcoes')">Cancelar</button>
+                <button class="btn btn-success" onclick="confirmarAcaoCTI()">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DATABASE
+        let database = {
+            usuarios: [
+                { id: 1, nome: 'Gilmar Administrador', login: 'gilmar', senha: 'gilmar', perfis: ['CTI', 'Solicitante'] },
+                { id: 2, nome: 'Maria Silva', login: 'maria', senha: 'maria123', perfis: ['Solicitante'] },
+                { id: 3, nome: 'João Santos', login: 'joao', senha: 'joao123', perfis: ['Gestor'] },
+                { id: 4, nome: 'Ana Oliveira', login: 'ana', senha: 'ana123', perfis: ['Ad Hoc'] },
+                { id: 5, nome: 'Carlos Pereira', login: 'carlos', senha: 'carlos123', perfis: ['Ad Hoc'] },
+                { id: 6, nome: 'Pedro Costa', login: 'pedro', senha: 'pedro123', perfis: ['Empregados'] },
+                { id: 7, nome: 'Lucia Ferreira', login: 'lucia', senha: 'lucia123', perfis: ['Parceiros'] },
+                { id: 8, nome: 'Roberto Lima', login: 'roberto', senha: 'roberto123', perfis: ['Empregados', 'Solicitante'] },
+            ],
+            instituicoesSolicitantes: [
+                { id: 1, nome: 'Empresa Brasileira de Pesquisa Agropecuária', sigla: 'EMBRAPA' },
+                { id: 2, nome: 'Universidade Federal de Minas Gerais', sigla: 'UFMG' },
+                { id: 3, nome: 'Instituto Nacional de Pesquisas Espaciais', sigla: 'INPE' },
+                { id: 4, nome: 'Fundação Oswaldo Cruz', sigla: 'FIOCRUZ' },
+            ],
+            participantes: [
+                { id: 1, nome: 'Universidade de São Paulo', sigla: 'USP' },
+                { id: 2, nome: 'Universidade Estadual de Campinas', sigla: 'UNICAMP' },
+                { id: 3, nome: 'Centro Nacional de Pesquisa em Energia e Materiais', sigla: 'CNPEM' },
+                { id: 4, nome: 'Instituto Butantan', sigla: 'IB' },
+            ],
+            fontesFinanciadoras: [
+                { id: 1, nome: 'FINEP', tipo: 'Pública' },
+                { id: 2, nome: 'CNPq', tipo: 'Pública' },
+                { id: 3, nome: 'FAPESP', tipo: 'Pública' },
+                { id: 4, nome: 'BNDES', tipo: 'Pública' },
+                { id: 5, nome: 'Recursos Próprios', tipo: 'Privada' },
+            ],
+            alinhamentos: [
+                { id: 1, descricao: 'Inovação Tecnológica', objetivo: 'Promover novas tecnologias' },
+                { id: 2, descricao: 'Sustentabilidade Ambiental', objetivo: 'Minimizar impactos ambientais' },
+                { id: 3, descricao: 'Segurança Alimentar', objetivo: 'Produção de alimentos seguros' },
+                { id: 4, descricao: 'Transformação Digital', objetivo: 'Otimização de processos' },
+            ],
+            propostas: [
+                {
+                    id: 1, solicitante: 'Maria Silva', solicitanteId: 2, instSolicitante: 'EMBRAPA',
+                    titulo: 'Sistema Inteligente de Monitoramento Agrícola', alinhamento: 'Inovação Tecnológica',
+                    prazo: 24, objetivo: 'Desenvolver um sistema integrado de sensores IoT para monitoramento em tempo real de culturas agrícolas, otimizando o uso de recursos hídricos e insumos.',
+                    problemas: 'Desperdício de água na irrigação e uso excessivo de defensivos agrícolas causam prejuízos econômicos e ambientais significativos para o agronegócio brasileiro.',
+                    status: 'Enviado CTI', dataCriacao: '2026-01-15 09:30:00',
+                    resultados: [
+                        { tipo: 'Software', trl: '7', descricao: 'Plataforma web de monitoramento agrícola', beneficios: 'Gestão centralizada dos dados de campo', mesEntrega: '12' },
+                        { tipo: 'Hardware', trl: '6', descricao: 'Kit de sensores IoT para campo', beneficios: 'Coleta automatizada de dados em tempo real', mesEntrega: '18' }
+                    ],
+                    instituicoes: [
+                        { instituicao: 'USP', responsabilidades: 'Desenvolvimento de algoritmos de inteligência artificial' },
+                        { instituicao: 'UNICAMP', responsabilidades: 'Prototipagem e testes de hardware' }
+                    ],
+                    orcamento: [
+                        { fonte: 'FINEP', valor: '500000', percentual: '50', edital: 'Sim' },
+                        { fonte: 'Recursos Próprios', valor: '500000', percentual: '50', edital: 'Não' }
+                    ],
+                    riscos: [
+                        { descricao: 'Atraso no fornecimento de componentes eletrônicos importados', probabilidade: 'Média', impacto: 'Alto', resposta: 'Minimizar' },
+                        { descricao: 'Dificuldades técnicas na integração dos sistemas', probabilidade: 'Baixa', impacto: 'Médio', resposta: 'Aceitar' }
+                    ],
+                    equipe: [6, 7],
+                    historico: [
+                        { data: '2026-01-15 09:30:00', status: 'Rascunho', localizacao: 'Solicitante', usuario: 'Maria Silva' },
+                        { data: '2026-01-16 14:20:00', status: 'Pendente Gestor', localizacao: 'Gestor', usuario: 'Maria Silva' },
+                        { data: '2026-01-18 10:45:00', status: 'Anuência Gestor', localizacao: 'Solicitante', usuario: 'João Santos' },
+                        { data: '2026-01-20 16:00:00', status: 'Enviado CTI', localizacao: 'CTI', usuario: 'Maria Silva' }
+                    ],
+                    pareceres: { gestor: { texto: 'Projeto bem estruturado e alinhado com as diretrizes estratégicas da instituição. Recomendo aprovação.', usuario: 'João Santos', data: '2026-01-18 10:45:00', decisao: 'Anuência' }, adhoc: [] }
+                }
+            ]
+        };
+
+        let currentUser = null;
+        let editingPropostaId = null;
+        let viewingPropostaId = null;
+
+        function init() {
+            const saved = localStorage.getItem('tipDatabase');
+            if (saved) database = JSON.parse(saved);
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            document.getElementById('usuarioForm').addEventListener('submit', handleSaveUsuario);
+            document.getElementById('instSolicitanteForm').addEventListener('submit', handleSaveInstSolicitante);
+            document.getElementById('participanteForm').addEventListener('submit', handleSaveParticipante);
+            document.getElementById('fonteFinanciadoraForm').addEventListener('submit', handleSaveFonteFinanciadora);
+            document.getElementById('alinhamentoForm').addEventListener('submit', handleSaveAlinhamento);
+        }
+
+        function saveDB() { localStorage.setItem('tipDatabase', JSON.stringify(database)); }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const user = database.usuarios.find(u => u.login === document.getElementById('loginUser').value && u.senha === document.getElementById('loginPass').value);
+            if (user) { currentUser = user; showApp(); }
+            else { document.getElementById('loginAlert').textContent = 'Usuário ou senha inválidos!'; document.getElementById('loginAlert').className = 'alert alert-error'; }
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('appContainer').style.display = 'none';
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('loginForm').reset();
+        }
+
+        function showApp() {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('appContainer').style.display = 'block';
+            document.getElementById('currentUserName').textContent = currentUser.nome;
+            document.getElementById('currentUserProfiles').innerHTML = currentUser.perfis.map(p => `<span class="profile-badge profile-${p.toLowerCase().replace(' ', '-')}">${p}</span>`).join('');
+            document.getElementById('menuFormulario').classList.toggle('hidden', !currentUser.perfis.includes('Solicitante') && !currentUser.perfis.includes('CTI'));
+            showPage('listaPropostas');
+        }
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+            const page = document.getElementById('page' + pageId.charAt(0).toUpperCase() + pageId.slice(1));
+            if (page) page.classList.remove('hidden');
+            if (pageId === 'formProposta') loadFormProposta();
+            else if (pageId === 'listaPropostas') loadListaPropostas();
+            else if (pageId === 'localizacaoTip') loadLocalizacaoTip();
+            else if (pageId === 'cadUsuarios') loadCadUsuarios();
+            else if (pageId === 'cadInstSolicitante') loadCadInstSolicitante();
+            else if (pageId === 'cadParticipante') loadCadParticipante();
+            else if (pageId === 'cadFonteFinanciadora') loadCadFonteFinanciadora();
+            else if (pageId === 'cadAlinhamento') loadCadAlinhamento();
+        }
+
+        function toggleSubmenu(id) { document.getElementById(id).classList.toggle('show'); }
+
+        // FORMULÁRIO
+        function loadFormProposta(propostaId = null) {
+            const selSol = document.getElementById('propSolicitante');
+            selSol.innerHTML = '<option value="">Selecione...</option>';
+            if (currentUser.perfis.includes('Solicitante') && !currentUser.perfis.includes('CTI')) {
+                selSol.innerHTML += `<option value="${currentUser.nome}" selected>${currentUser.nome}</option>`;
+            } else {
+                database.usuarios.filter(u => u.perfis.includes('Solicitante')).forEach(u => selSol.innerHTML += `<option value="${u.nome}">${u.nome}</option>`);
+            }
+
+            document.getElementById('propInstSolicitante').innerHTML = '<option value="">Selecione...</option>' + database.instituicoesSolicitantes.map(i => `<option value="${i.sigla}">${i.sigla} - ${i.nome}</option>`).join('');
+            document.getElementById('propAlinhamento').innerHTML = '<option value="">Selecione...</option>' + database.alinhamentos.map(a => `<option value="${a.descricao}">${a.descricao}</option>`).join('');
+            document.getElementById('propEquipe').innerHTML = database.usuarios.filter(u => u.perfis.includes('Empregados') || u.perfis.includes('Parceiros')).map(u => `<option value="${u.id}">${u.nome}</option>`).join('');
+
+            ['resultadosGrid', 'instituicoesGrid', 'orcamentoGrid', 'riscosGrid'].forEach(id => document.getElementById(id).innerHTML = '');
+
+            if (propostaId) {
+                editingPropostaId = propostaId;
+                const p = database.propostas.find(x => x.id === propostaId);
+                if (p) {
+                    document.getElementById('propostaId').value = p.id;
+                    document.getElementById('propostaStatus').value = p.status;
+                    document.getElementById('propSolicitante').value = p.solicitante;
+                    document.getElementById('propInstSolicitante').value = p.instSolicitante;
+                    document.getElementById('propTitulo').value = p.titulo;
+                    document.getElementById('propAlinhamento').value = p.alinhamento;
+                    document.getElementById('propPrazo').value = p.prazo;
+                    document.getElementById('propObjetivo').value = p.objetivo;
+                    document.getElementById('propProblemas').value = p.problemas;
+                    p.resultados?.forEach(r => addResultadoRow(r));
+                    p.instituicoes?.forEach(i => addInstituicaoRow(i));
+                    p.orcamento?.forEach(o => addOrcamentoRow(o));
+                    p.riscos?.forEach(r => addRiscoRow(r));
+                    Array.from(document.getElementById('propEquipe').options).forEach(opt => opt.selected = p.equipe?.includes(parseInt(opt.value)));
+                    mostrarPareceres(p);
+                }
+            } else {
+                editingPropostaId = null;
+                document.getElementById('propostaForm').reset();
+                document.getElementById('propostaId').value = '';
+                document.getElementById('propostaStatus').value = 'Rascunho';
+                document.getElementById('pareceresSection').classList.add('hidden');
+            }
+            atualizarBotoesForm();
+        }
+
+        function atualizarBotoesForm() {
+            const status = document.getElementById('propostaStatus').value;
+            const btnGestor = document.getElementById('btnEnviarGestor');
+            const btnCTI = document.getElementById('btnEnviarCTI');
+            const btnCTIDireto = document.getElementById('btnEnviarCTIDireto');
+
+            btnGestor.classList.add('hidden');
+            btnCTI.classList.add('hidden');
+            btnCTIDireto.classList.add('hidden');
+
+            if (status === 'Rascunho') {
+                btnGestor.classList.remove('hidden');
+            } else if (status === 'Anuência Gestor') {
+                btnCTI.classList.remove('hidden');
+            } else if (status === 'Necessidade de Ajuste') {
+                btnGestor.classList.remove('hidden');
+                btnCTIDireto.classList.remove('hidden');
+            }
+        }
+
+        function mostrarPareceres(p) {
+            const section = document.getElementById('pareceresSection');
+            const container = document.getElementById('pareceresContainer');
+            container.innerHTML = '';
+            let tem = false;
+            if (p.pareceres?.gestor) {
+                tem = true;
+                container.innerHTML += `<div class="parecer-item"><h5><i class="fas fa-user-tie"></i> Parecer do Gestor</h5><p>${p.pareceres.gestor.texto}</p><div class="parecer-meta"><b>Decisão:</b> ${p.pareceres.gestor.decisao} | <b>Por:</b> ${p.pareceres.gestor.usuario} | <b>Data:</b> ${p.pareceres.gestor.data}</div></div>`;
+            }
+            p.pareceres?.adhoc?.forEach((par, i) => {
+                tem = true;
+                container.innerHTML += `<div class="parecer-item"><h5><i class="fas fa-user-check"></i> Parecer Ad Hoc ${i+1}</h5><p>${par.texto}</p><div class="parecer-meta"><b>Decisão:</b> ${par.decisao} | <b>Por:</b> ${par.usuario} | <b>Data:</b> ${par.data}</div></div>`;
+            });
+            section.classList.toggle('hidden', !tem);
+        }
+
+        function addResultadoRow(d = null) {
+            const grid = document.getElementById('resultadosGrid');
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><select class="res-tipo"><option value="">Selecione...</option><option ${d?.tipo==='Software'?'selected':''}>Software</option><option ${d?.tipo==='Hardware'?'selected':''}>Hardware</option><option ${d?.tipo==='Metodologia'?'selected':''}>Metodologia</option><option ${d?.tipo==='Processo'?'selected':''}>Processo</option><option ${d?.tipo==='Produto'?'selected':''}>Produto</option><option ${d?.tipo==='Serviço'?'selected':''}>Serviço</option></select></td>
+                <td><select class="res-trl"><option value="">-</option>${[1,2,3,4,5,6,7,8,9].map(t=>`<option ${d?.trl==t?'selected':''}>${t}</option>`).join('')}</select></td>
+                <td><input type="text" class="res-descricao" value="${d?.descricao||''}" placeholder="Descrição do resultado"></td>
+                <td><input type="text" class="res-beneficios" value="${d?.beneficios||''}" placeholder="Benefícios esperados"></td>
+                <td><input type="number" class="res-mes" value="${d?.mesEntrega||''}" placeholder="Mês" min="1" style="width:50px"></td>
+                <td>
+                    <button type="button" class="icon-btn add" onclick="addResultadoRow()" title="Adicionar"><i class="fas fa-plus"></i></button>
+                    <button type="button" class="icon-btn delete" onclick="this.closest('tr').remove()" title="Remover"><i class="fas fa-trash"></i></button>
+                </td>`;
+            grid.appendChild(tr);
+        }
+
+        function addInstituicaoRow(d = null) {
+            const grid = document.getElementById('instituicoesGrid');
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><select class="inst-part"><option value="">Selecione...</option>${database.participantes.map(p=>`<option value="${p.sigla}" ${d?.instituicao===p.sigla?'selected':''}>${p.sigla} - ${p.nome}</option>`).join('')}</select></td>
+                <td><input type="text" class="inst-resp" value="${d?.responsabilidades||''}" placeholder="Responsabilidades no projeto"></td>
+                <td>
+                    <button type="button" class="icon-btn add" onclick="addInstituicaoRow()" title="Adicionar"><i class="fas fa-plus"></i></button>
+                    <button type="button" class="icon-btn delete" onclick="this.closest('tr').remove()" title="Remover"><i class="fas fa-trash"></i></button>
+                </td>`;
+            grid.appendChild(tr);
+        }
+
+        function addOrcamentoRow(d = null) {
+            const grid = document.getElementById('orcamentoGrid');
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><select class="orc-fonte"><option value="">Selecione...</option>${database.fontesFinanciadoras.map(f=>`<option value="${f.nome}" ${d?.fonte===f.nome?'selected':''}>${f.nome}</option>`).join('')}</select></td>
+                <td><input type="number" class="orc-valor" value="${d?.valor||''}" placeholder="0.00" step="0.01" style="width:100px"></td>
+                <td><input type="number" class="orc-perc" value="${d?.percentual||''}" placeholder="%" min="0" max="100" style="width:50px"></td>
+                <td><select class="orc-edital"><option value="">-</option><option ${d?.edital==='Sim'?'selected':''}>Sim</option><option ${d?.edital==='Não'?'selected':''}>Não</option></select></td>
+                <td>
+                    <button type="button" class="icon-btn add" onclick="addOrcamentoRow()" title="Adicionar"><i class="fas fa-plus"></i></button>
+                    <button type="button" class="icon-btn delete" onclick="this.closest('tr').remove()" title="Remover"><i class="fas fa-trash"></i></button>
+                </td>`;
+            grid.appendChild(tr);
+        }
+
+        function addRiscoRow(d = null) {
+            const grid = document.getElementById('riscosGrid');
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><input type="text" class="risco-desc" value="${d?.descricao||''}" placeholder="Descrição do risco"></td>
+                <td><select class="risco-prob"><option value="">-</option><option ${d?.probabilidade==='Alta'?'selected':''}>Alta</option><option ${d?.probabilidade==='Média'?'selected':''}>Média</option><option ${d?.probabilidade==='Baixa'?'selected':''}>Baixa</option></select></td>
+                <td><select class="risco-imp"><option value="">-</option><option ${d?.impacto==='Alto'?'selected':''}>Alto</option><option ${d?.impacto==='Médio'?'selected':''}>Médio</option><option ${d?.impacto==='Baixo'?'selected':''}>Baixo</option></select></td>
+                <td><select class="risco-resp"><option value="">-</option><option ${d?.resposta==='Evitar'?'selected':''}>Evitar</option><option ${d?.resposta==='Minimizar'?'selected':''}>Minimizar</option><option ${d?.resposta==='Aceitar'?'selected':''}>Aceitar</option><option ${d?.resposta==='Transferir'?'selected':''}>Transferir</option></select></td>
+                <td>
+                    <button type="button" class="icon-btn add" onclick="addRiscoRow()" title="Adicionar"><i class="fas fa-plus"></i></button>
+                    <button type="button" class="icon-btn delete" onclick="this.closest('tr').remove()" title="Remover"><i class="fas fa-trash"></i></button>
+                </td>`;
+            grid.appendChild(tr);
+        }
+
+        function coletarDadosProposta() {
+            const resultados = [], instituicoes = [], orcamento = [], riscos = [];
+            document.querySelectorAll('#resultadosGrid tr').forEach(r => resultados.push({ tipo: r.querySelector('.res-tipo').value, trl: r.querySelector('.res-trl').value, descricao: r.querySelector('.res-descricao').value, beneficios: r.querySelector('.res-beneficios').value, mesEntrega: r.querySelector('.res-mes').value }));
+            document.querySelectorAll('#instituicoesGrid tr').forEach(r => instituicoes.push({ instituicao: r.querySelector('.inst-part').value, responsabilidades: r.querySelector('.inst-resp').value }));
+            document.querySelectorAll('#orcamentoGrid tr').forEach(r => orcamento.push({ fonte: r.querySelector('.orc-fonte').value, valor: r.querySelector('.orc-valor').value, percentual: r.querySelector('.orc-perc').value, edital: r.querySelector('.orc-edital').value }));
+            document.querySelectorAll('#riscosGrid tr').forEach(r => riscos.push({ descricao: r.querySelector('.risco-desc').value, probabilidade: r.querySelector('.risco-prob').value, impacto: r.querySelector('.risco-imp').value, resposta: r.querySelector('.risco-resp').value }));
+            return {
+                solicitante: document.getElementById('propSolicitante').value, solicitanteId: currentUser.id,
+                instSolicitante: document.getElementById('propInstSolicitante').value, titulo: document.getElementById('propTitulo').value,
+                alinhamento: document.getElementById('propAlinhamento').value, prazo: parseInt(document.getElementById('propPrazo').value),
+                objetivo: document.getElementById('propObjetivo').value, problemas: document.getElementById('propProblemas').value,
+                resultados, instituicoes, orcamento, riscos,
+                equipe: Array.from(document.getElementById('propEquipe').selectedOptions).map(o => parseInt(o.value))
+            };
+        }
+
+        function salvarRascunho() {
+            const dados = coletarDadosProposta();
+            const agora = new Date().toLocaleString('sv-SE').replace('T', ' ');
+            if (editingPropostaId) {
+                const idx = database.propostas.findIndex(p => p.id === editingPropostaId);
+                if (idx !== -1) database.propostas[idx] = { ...database.propostas[idx], ...dados };
+            } else {
+                const newId = database.propostas.length > 0 ? Math.max(...database.propostas.map(p => p.id)) + 1 : 1;
+                database.propostas.push({ id: newId, ...dados, status: 'Rascunho', dataCriacao: agora, historico: [{ data: agora, status: 'Rascunho', localizacao: 'Solicitante', usuario: currentUser.nome }], pareceres: { gestor: null, adhoc: [] } });
+                editingPropostaId = newId;
+            }
+            saveDB(); alert('Rascunho salvo!');
+        }
+
+        function enviarParaGestor() {
+            if (!editingPropostaId) salvarRascunho();
+            const idx = database.propostas.findIndex(p => p.id === editingPropostaId);
+            if (idx !== -1) {
+                const agora = new Date().toLocaleString('sv-SE').replace('T', ' ');
+                database.propostas[idx].status = 'Pendente Gestor';
+                database.propostas[idx].historico.push({ data: agora, status: 'Pendente Gestor', localizacao: 'Gestor', usuario: currentUser.nome });
+                saveDB(); alert('Enviado para Gestor!'); showPage('listaPropostas');
+            }
+        }
+
+        function enviarParaCTI() {
+            const idx = database.propostas.findIndex(p => p.id === editingPropostaId);
+            if (idx !== -1) {
+                const agora = new Date().toLocaleString('sv-SE').replace('T', ' ');
+                database.propostas[idx].status = 'Enviado CTI';
+                database.propostas[idx].historico.push({ data: agora, status: 'Enviado CTI', localizacao: 'CTI', usuario: currentUser.nome });
+                saveDB(); alert('Enviado para CTI!'); showPage('listaPropostas');
+            }
+        }
+
+        function enviarParaCTIDireto() {
+            if (!editingPropostaId) salvarRascunho();
+            const idx = database.propostas.findIndex(p => p.id === editingPropostaId);
+            if (idx !== -1) {
+                const agora = new Date().toLocaleString('sv-SE').replace('T', ' ');
+                database.propostas[idx].status = 'Enviado CTI';
+                database.propostas[idx].historico.push({ data: agora, status: 'Enviado CTI (Direto)', localizacao: 'CTI', usuario: currentUser.nome });
+                saveDB(); alert('Enviado diretamente para CTI!'); showPage('listaPropostas');
+            }
+        }
+
+        // LISTA
+        function loadListaPropostas() {
+            const tbody = document.getElementById('propostasTableBody');
+            tbody.innerHTML = '';
+            let props = database.propostas;
+            if (!currentUser.perfis.includes('CTI')) {
+                if (currentUser.perfis.includes('Solicitante') && !currentUser.perfis.includes('Gestor') && !currentUser.perfis.includes('Ad Hoc'))
+                    props = props.filter(p => p.solicitanteId === currentUser.id);
+                else if (currentUser.perfis.includes('Gestor'))
+                    props = props.filter(p => p.status === 'Pendente Gestor' || p.solicitanteId === currentUser.id);
+                else if (currentUser.perfis.includes('Ad Hoc'))
+                    props = props.filter(p => p.status === 'Pendente AdHoc' || p.adhocDesignados?.includes(currentUser.id));
+            }
+            props.forEach(p => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${p.id}</td><td>${p.titulo}</td><td>${p.solicitante}</td><td><span class="status-badge status-${p.status.toLowerCase().replace(/ /g, '-')}">${p.status}</span></td><td>${p.dataCriacao.split(' ')[0]}</td><td class="actions-cell">${getAcoes(p)}</td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function getAcoes(p) {
+            let a = `<button class="icon-btn view" onclick="visualizarProposta(${p.id})" title="Visualizar"><i class="fas fa-eye"></i></button>`;
+            a += `<button class="icon-btn pdf" onclick="exportarPDF(${p.id})" title="PDF"><i class="fas fa-file-pdf"></i></button>`;
+            if ((currentUser.perfis.includes('Solicitante') || currentUser.perfis.includes('CTI')) && ['Rascunho', 'Necessidade de Ajuste', 'Anuência Gestor'].includes(p.status) && (p.solicitanteId === currentUser.id || currentUser.perfis.includes('CTI')))
+                a += `<button class="icon-btn edit" onclick="editarProposta(${p.id})" title="Editar"><i class="fas fa-edit"></i></button>`;
+            if (p.status === 'Rascunho' && (p.solicitanteId === currentUser.id || currentUser.perfis.includes('CTI')))
+                a += `<button class="icon-btn delete" onclick="excluirProposta(${p.id})" title="Excluir"><i class="fas fa-trash"></i></button>`;
+            if (currentUser.perfis.includes('Gestor') && p.status === 'Pendente Gestor')
+                a += `<button class="icon-btn approve" onclick="abrirModalParecerGestor(${p.id})" title="Parecer"><i class="fas fa-comment-medical"></i></button>`;
+            if (currentUser.perfis.includes('CTI') && ['Enviado CTI', 'Pendente AdHoc'].includes(p.status))
+                a += `<button class="icon-btn send" onclick="abrirModalEnviarAdHoc(${p.id})" title="Enviar AdHoc"><i class="fas fa-user-check"></i></button>`;
+            if (currentUser.perfis.includes('CTI') && !['Rascunho', 'Pendente Gestor'].includes(p.status)) {
+                a += `<button class="icon-btn approve" onclick="acaoCTI(${p.id}, 'Aprovado')" title="Aprovar"><i class="fas fa-check-circle"></i></button>`;
+                a += `<button class="icon-btn" style="color:#FFC107" onclick="acaoCTI(${p.id}, 'Aprovado com Ajustes')" title="Aprovar c/ Ajustes"><i class="fas fa-check-double"></i></button>`;
+                a += `<button class="icon-btn reject" onclick="acaoCTI(${p.id}, 'Reprovado')" title="Reprovar"><i class="fas fa-times-circle"></i></button>`;
+                a += `<button class="icon-btn" style="color:#17a2b8" onclick="acaoCTI(${p.id}, 'Necessidade de Ajuste')" title="Solicitar Ajuste"><i class="fas fa-redo"></i></button>`;
+            }
+            if (currentUser.perfis.includes('Ad Hoc') && p.status === 'Pendente AdHoc' && p.adhocDesignados?.includes(currentUser.id) && !p.pareceres?.adhoc?.some(x => x.usuarioId === currentUser.id))
+                a += `<button class="icon-btn approve" onclick="abrirModalParecerAdHoc(${p.id})" title="Parecer"><i class="fas fa-clipboard-check"></i></button>`;
+            return a;
+        }
+
+        function filtrarPropostas() {
+            const status = document.getElementById('filtroStatus').value;
+            const pesq = document.getElementById('filtroPesquisa').value.toLowerCase();
+            let props = database.propostas;
+            if (!currentUser.perfis.includes('CTI') && currentUser.perfis.includes('Solicitante')) props = props.filter(p => p.solicitanteId === currentUser.id);
+            if (status) props = props.filter(p => p.status === status);
+            if (pesq) props = props.filter(p => p.titulo.toLowerCase().includes(pesq) || p.solicitante.toLowerCase().includes(pesq));
+            const tbody = document.getElementById('propostasTableBody');
+            tbody.innerHTML = '';
+            props.forEach(p => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${p.id}</td><td>${p.titulo}</td><td>${p.solicitante}</td><td><span class="status-badge status-${p.status.toLowerCase().replace(/ /g, '-')}">${p.status}</span></td><td>${p.dataCriacao.split(' ')[0]}</td><td class="actions-cell">${getAcoes(p)}</td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function editarProposta(id) { showPage('formProposta'); setTimeout(() => loadFormProposta(id), 50); }
+        function excluirProposta(id) { if (confirm('Excluir proposta?')) { database.propostas = database.propostas.filter(p => p.id !== id); saveDB(); loadListaPropostas(); } }
+
+        // VISUALIZAÇÃO COMPLETA
+        function visualizarProposta(id) {
+            const p = database.propostas.find(x => x.id === id);
+            if (!p) return;
+            viewingPropostaId = id;
+
+            const equipeNomes = p.equipe?.map(eId => database.usuarios.find(u => u.id === eId)?.nome || '').filter(n => n).join(', ') || 'Não definida';
+            const totalOrcamento = p.orcamento?.reduce((sum, o) => sum + parseFloat(o.valor || 0), 0) || 0;
+
+            let html = `
+                <div class="status-header">
+                    <h2>${p.titulo}</h2>
+                    <span class="status-badge status-${p.status.toLowerCase().replace(/ /g, '-')}" style="font-size:10px;padding:4px 12px;">${p.status}</span>
+                    <div style="margin-top:8px;font-size:9px;color:#666;">TIP Nº ${p.id} | Criado em: ${p.dataCriacao}</div>
+                </div>
+
+                <div class="detail-section">
+                    <div class="detail-section-header"><i class="fas fa-info-circle"></i> Dados Básicos da Proposta</div>
+                    <div class="detail-section-body">
+                        <div class="detail-row"><span class="detail-label">Solicitante:</span><span class="detail-value">${p.solicitante}</span></div>
+                        <div class="detail-row"><span class="detail-label">Instituição Solicitante:</span><span class="detail-value">${p.instSolicitante}</span></div>
+                        <div class="detail-row"><span class="detail-label">Alinhamento Estratégico:</span><span class="detail-value">${p.alinhamento}</span></div>
+                        <div class="detail-row"><span class="detail-label">Prazo de Execução:</span><span class="detail-value">${p.prazo} meses</span></div>
+                        <div class="detail-row"><span class="detail-label">Objetivo:</span><span class="detail-value">${p.objetivo}</span></div>
+                        <div class="detail-row"><span class="detail-label">Problemas/Oportunidades:</span><span class="detail-value">${p.problemas}</span></div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <div class="detail-section-header"><i class="fas fa-trophy"></i> Principais Resultados a Serem Entregues</div>
+                    <div class="detail-section-body">
+                        ${p.resultados?.length ? `<table class="detail-table">
+                            <thead><tr><th>Tipo</th><th>TRL</th><th>Descrição</th><th>Benefícios</th><th>Mês Entrega</th></tr></thead>
+                            <tbody>${p.resultados.map(r => `<tr><td>${r.tipo}</td><td>${r.trl}</td><td>${r.descricao}</td><td>${r.beneficios}</td><td>${r.mesEntrega}</td></tr>`).join('')}</tbody>
+                        </table>` : '<p style="color:#666;font-size:10px;">Nenhum resultado cadastrado.</p>'}
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <div class="detail-section-header"><i class="fas fa-handshake"></i> Instituições Participantes Previstas</div>
+                    <div class="detail-section-body">
+                        ${p.instituicoes?.length ? `<table class="detail-table">
+                            <thead><tr><th>Instituição</th><th>Responsabilidades</th></tr></thead>
+                            <tbody>${p.instituicoes.map(i => `<tr><td>${i.instituicao}</td><td>${i.responsabilidades}</td></tr>`).join('')}</tbody>
+                        </table>` : '<p style="color:#666;font-size:10px;">Nenhuma instituição cadastrada.</p>'}
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <div class="detail-section-header"><i class="fas fa-money-bill-wave"></i> Orçamento e Fontes de Recursos</div>
+                    <div class="detail-section-body">
+                        ${p.orcamento?.length ? `<table class="detail-table">
+                            <thead><tr><th>Fonte Financiadora</th><th>Valor (R$)</th><th>%</th><th>Edital</th></tr></thead>
+                            <tbody>${p.orcamento.map(o => `<tr><td>${o.fonte}</td><td>R$ ${parseFloat(o.valor||0).toLocaleString('pt-BR',{minimumFractionDigits:2})}</td><td>${o.percentual}%</td><td>${o.edital}</td></tr>`).join('')}</tbody>
+                            <tfoot><tr style="background:#f5f5f5;font-weight:600;"><td>TOTAL</td><td>R$ ${totalOrcamento.toLocaleString('pt-BR',{minimumFractionDigits:2})}</td><td>100%</td><td>-</td></tr></tfoot>
+                        </table>` : '<p style="color:#666;font-size:10px;">Nenhum orçamento cadastrado.</p>'}
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <div class="detail-section-header"><i class="fas fa-exclamation-triangle"></i> Análise de Riscos</div>
+                    <div class="detail-section-body">
+                        ${p.riscos?.length ? `<table class="detail-table">
+                            <thead><tr><th>Descrição do Risco</th><th>Probabilidade</th><th>Impacto</th><th>Resposta</th></tr></thead>
+                            <tbody>${p.riscos.map(r => `<tr><td>${r.descricao}</td><td>${r.probabilidade}</td><td>${r.impacto}</td><td>${r.resposta}</td></tr>`).join('')}</tbody>
+                        </table>` : '<p style="color:#666;font-size:10px;">Nenhum risco cadastrado.</p>'}
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <div class="detail-section-header"><i class="fas fa-users"></i> Equipe do Projeto</div>
+                    <div class="detail-section-body">
+                        <div class="detail-row"><span class="detail-label">Membros:</span><span class="detail-value">${equipeNomes}</span></div>
+                    </div>
+                </div>`;
+
+            if (p.pareceres?.gestor || p.pareceres?.adhoc?.length) {
+                html += `<div class="detail-section">
+                    <div class="detail-section-header"><i class="fas fa-comments"></i> Pareceres</div>
+                    <div class="detail-section-body">`;
+                if (p.pareceres.gestor) {
+                    html += `<div class="parecer-item"><h5><i class="fas fa-user-tie"></i> Parecer do Gestor</h5><p>${p.pareceres.gestor.texto}</p><div class="parecer-meta"><b>Decisão:</b> ${p.pareceres.gestor.decisao} | <b>Por:</b> ${p.pareceres.gestor.usuario} | <b>Data:</b> ${p.pareceres.gestor.data}</div></div>`;
+                }
+                p.pareceres.adhoc?.forEach((par, i) => {
+                    html += `<div class="parecer-item"><h5><i class="fas fa-user-check"></i> Parecer Ad Hoc ${i+1}</h5><p>${par.texto}</p><div class="parecer-meta"><b>Decisão:</b> ${par.decisao} | <b>Por:</b> ${par.usuario} | <b>Data:</b> ${par.data}</div></div>`;
+                });
+                html += `</div></div>`;
+            }
+
+            html += `<div class="detail-section">
+                <div class="detail-section-header"><i class="fas fa-history"></i> Histórico de Tramitação</div>
+                <div class="detail-section-body">
+                    <table class="detail-table">
+                        <thead><tr><th>Data/Hora</th><th>Status</th><th>Localização</th><th>Usuário</th></tr></thead>
+                        <tbody>${p.historico?.map(h => `<tr><td>${h.data}</td><td>${h.status}</td><td>${h.localizacao}</td><td>${h.usuario}</td></tr>`).join('') || ''}</tbody>
+                    </table>
+                </div>
+            </div>`;
+
+            document.getElementById('visualizarPropostaContent').innerHTML = html;
+            openModal('modalVisualizarProposta');
+        }
+
+        function exportarPDFFromModal() {
+            if (viewingPropostaId) exportarPDF(viewingPropostaId);
+        }
+
+        // LOCALIZAÇÃO
+        function loadLocalizacaoTip() {
+            const sel = document.getElementById('selectPropostaHistorico');
+            sel.innerHTML = '<option value="">Selecione...</option>';
+            let props = database.propostas;
+            if (!currentUser.perfis.includes('CTI') && currentUser.perfis.includes('Solicitante')) props = props.filter(p => p.solicitanteId === currentUser.id);
+            props.forEach(p => sel.innerHTML += `<option value="${p.id}">${p.id} - ${p.titulo}</option>`);
+            document.getElementById('historicoContainer').classList.add('hidden');
+        }
+
+        function mostrarHistorico() {
+            const id = parseInt(document.getElementById('selectPropostaHistorico').value);
+            if (!id) { document.getElementById('historicoContainer').classList.add('hidden'); return; }
+            const p = database.propostas.find(x => x.id === id);
+            if (!p) return;
+            document.getElementById('historicoTimeline').innerHTML = p.historico.map(h => `<div class="timeline-item"><div class="timeline-date">${h.data}</div><div class="timeline-status">${h.status}</div><div class="timeline-location"><i class="fas fa-map-marker-alt"></i> ${h.localizacao} | <i class="fas fa-user"></i> ${h.usuario}</div></div>`).join('');
+            document.getElementById('historicoContainer').classList.remove('hidden');
+        }
+
+        // MODAIS
+        function openModal(id) { document.getElementById(id).classList.add('show'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+        function abrirModalParecerGestor(id) { document.getElementById('parecerGestorPropostaId').value = id; document.getElementById('parecerGestorTexto').value = ''; document.querySelectorAll('input[name="parecerGestorDecisao"]').forEach(r => r.checked = false); openModal('modalParecerGestor'); }
+
+        function salvarParecerGestor() {
+            const id = parseInt(document.getElementById('parecerGestorPropostaId').value);
+            const texto = document.getElementById('parecerGestorTexto').value;
+            const decisao = document.querySelector('input[name="parecerGestorDecisao"]:checked')?.value;
+            if (!texto || !decisao) { alert('Preencha todos os campos!'); return; }
+            const idx = database.propostas.findIndex(p => p.id === id);
+            if (idx !== -1) {
+                const agora = new Date().toLocaleString('sv-SE').replace('T', ' ');
+                database.propostas[idx].pareceres.gestor = { texto, decisao, usuario: currentUser.nome, data: agora };
+                database.propostas[idx].status = decisao === 'Anuência' ? 'Anuência Gestor' : 'Necessidade de Ajuste';
+                database.propostas[idx].historico.push({ data: agora, status: database.propostas[idx].status, localizacao: 'Solicitante', usuario: currentUser.nome });
+                saveDB(); closeModal('modalParecerGestor'); loadListaPropostas(); alert('Parecer registrado!');
+            }
+        }
+
+        function abrirModalEnviarAdHoc(id) {
+            document.getElementById('enviarAdHocPropostaId').value = id;
+            document.getElementById('selectAdHoc').innerHTML = database.usuarios.filter(u => u.perfis.includes('Ad Hoc')).map(u => `<option value="${u.id}">${u.nome}</option>`).join('');
+            openModal('modalEnviarAdHoc');
+        }
+
+        function enviarParaAdHoc() {
+            const id = parseInt(document.getElementById('enviarAdHocPropostaId').value);
+            const selecionados = Array.from(document.getElementById('selectAdHoc').selectedOptions).map(o => parseInt(o.value));
+            if (!selecionados.length) { alert('Selecione ao menos um revisor!'); return; }
+            const idx = database.propostas.findIndex(p => p.id === id);
+            if (idx !== -1) {
+                const agora = new Date().toLocaleString('sv-SE').replace('T', ' ');
+                database.propostas[idx].status = 'Pendente AdHoc';
+                database.propostas[idx].adhocDesignados = selecionados;
+                database.propostas[idx].historico.push({ data: agora, status: 'Pendente AdHoc', localizacao: 'Ad Hoc', usuario: currentUser.nome });
+                saveDB(); closeModal('modalEnviarAdHoc'); loadListaPropostas(); alert('Enviado para Ad Hoc!');
+            }
+        }
+
+        function abrirModalParecerAdHoc(id) { document.getElementById('parecerAdHocPropostaId').value = id; document.getElementById('parecerAdHocTexto').value = ''; document.querySelectorAll('input[name="parecerAdHocDecisao"]').forEach(r => r.checked = false); openModal('modalParecerAdHoc'); }
+
+        function salvarParecerAdHoc() {
+            const id = parseInt(document.getElementById('parecerAdHocPropostaId').value);
+            const texto = document.getElementById('parecerAdHocTexto').value;
+            const decisao = document.querySelector('input[name="parecerAdHocDecisao"]:checked')?.value;
+            if (!texto || !decisao) { alert('Preencha todos os campos!'); return; }
+            const idx = database.propostas.findIndex(p => p.id === id);
+            if (idx !== -1) {
+                const agora = new Date().toLocaleString('sv-SE').replace('T', ' ');
+                if (!database.propostas[idx].pareceres.adhoc) database.propostas[idx].pareceres.adhoc = [];
+                database.propostas[idx].pareceres.adhoc.push({ texto, decisao, usuario: currentUser.nome, usuarioId: currentUser.id, data: agora });
+                saveDB(); closeModal('modalParecerAdHoc'); loadListaPropostas(); alert('Parecer registrado!');
+            }
+        }
+
+        function acaoCTI(id, acao) { document.getElementById('ctiAcaoPropostaId').value = id; document.getElementById('ctiAcaoTipo').value = acao; document.getElementById('ctiAcaoParecer').value = ''; openModal('modalCTIAcoes'); }
+
+        function confirmarAcaoCTI() {
+            const id = parseInt(document.getElementById('ctiAcaoPropostaId').value);
+            const acao = document.getElementById('ctiAcaoTipo').value;
+            const parecer = document.getElementById('ctiAcaoParecer').value;
+            const idx = database.propostas.findIndex(p => p.id === id);
+            if (idx !== -1) {
+                const agora = new Date().toLocaleString('sv-SE').replace('T', ' ');
+                database.propostas[idx].status = acao;
+                database.propostas[idx].historico.push({ data: agora, status: acao, localizacao: acao === 'Necessidade de Ajuste' ? 'Solicitante' : 'CTI', usuario: currentUser.nome, parecer });
+                saveDB(); closeModal('modalCTIAcoes'); loadListaPropostas(); alert(`Proposta: ${acao}`);
+            }
+        }
+
+        // CADASTROS
+        function loadCadUsuarios() {
+            document.getElementById('usuariosTableBody').innerHTML = database.usuarios.map(u => `<tr><td>${u.id}</td><td>${u.nome}</td><td>${u.login}</td><td><div class="profile-badges">${u.perfis.map(p => `<span class="profile-badge profile-${p.toLowerCase().replace(' ', '-')}">${p}</span>`).join('')}</div></td><td class="actions-cell"><button class="icon-btn edit" onclick="editarUsuario(${u.id})"><i class="fas fa-edit"></i></button><button class="icon-btn delete" onclick="excluirUsuario(${u.id})"><i class="fas fa-trash"></i></button></td></tr>`).join('');
+        }
+
+        function handleSaveUsuario(e) {
+            e.preventDefault();
+            const id = document.getElementById('usuarioId').value;
+            const nome = document.getElementById('usuarioNome').value;
+            const login = document.getElementById('usuarioLogin').value;
+            const senha = document.getElementById('usuarioSenha').value;
+            const perfis = Array.from(document.querySelectorAll('input[name="perfil"]:checked')).map(c => c.value);
+            if (!perfis.length) { alert('Selecione ao menos um perfil!'); return; }
+            if (id) {
+                const idx = database.usuarios.findIndex(u => u.id === parseInt(id));
+                if (idx !== -1) database.usuarios[idx] = { ...database.usuarios[idx], nome, login, senha, perfis };
+            } else {
+                if (database.usuarios.some(u => u.login === login)) { alert('Login já existe!'); return; }
+                database.usuarios.push({ id: database.usuarios.length > 0 ? Math.max(...database.usuarios.map(u => u.id)) + 1 : 1, nome, login, senha, perfis });
+            }
+            saveDB(); limparFormUsuario(); loadCadUsuarios(); alert('Salvo!');
+        }
+
+        function editarUsuario(id) { const u = database.usuarios.find(x => x.id === id); if (!u) return; document.getElementById('usuarioId').value = u.id; document.getElementById('usuarioNome').value = u.nome; document.getElementById('usuarioLogin').value = u.login; document.getElementById('usuarioSenha').value = u.senha; document.querySelectorAll('input[name="perfil"]').forEach(c => c.checked = u.perfis.includes(c.value)); }
+        function excluirUsuario(id) { if (id === 1) { alert('Admin não pode ser excluído!'); return; } if (confirm('Excluir?')) { database.usuarios = database.usuarios.filter(u => u.id !== id); saveDB(); loadCadUsuarios(); } }
+        function limparFormUsuario() { document.getElementById('usuarioForm').reset(); document.getElementById('usuarioId').value = ''; document.querySelectorAll('input[name="perfil"]').forEach(c => c.checked = false); }
+
+        function loadCadInstSolicitante() { document.getElementById('instSolicitanteTableBody').innerHTML = database.instituicoesSolicitantes.map(i => `<tr><td>${i.id}</td><td>${i.nome}</td><td>${i.sigla||'-'}</td><td class="actions-cell"><button class="icon-btn edit" onclick="editarInstSolicitante(${i.id})"><i class="fas fa-edit"></i></button><button class="icon-btn delete" onclick="excluirInstSolicitante(${i.id})"><i class="fas fa-trash"></i></button></td></tr>`).join(''); }
+        function handleSaveInstSolicitante(e) { e.preventDefault(); const id = document.getElementById('instSolicitanteId').value; const nome = document.getElementById('instSolicitanteNome').value; const sigla = document.getElementById('instSolicitanteSigla').value; if (id) { const idx = database.instituicoesSolicitantes.findIndex(i => i.id === parseInt(id)); if (idx !== -1) database.instituicoesSolicitantes[idx] = { ...database.instituicoesSolicitantes[idx], nome, sigla }; } else { database.instituicoesSolicitantes.push({ id: database.instituicoesSolicitantes.length > 0 ? Math.max(...database.instituicoesSolicitantes.map(i => i.id)) + 1 : 1, nome, sigla }); } saveDB(); limparFormInstSolicitante(); loadCadInstSolicitante(); alert('Salvo!'); }
+        function editarInstSolicitante(id) { const i = database.instituicoesSolicitantes.find(x => x.id === id); if (!i) return; document.getElementById('instSolicitanteId').value = i.id; document.getElementById('instSolicitanteNome').value = i.nome; document.getElementById('instSolicitanteSigla').value = i.sigla || ''; }
+        function excluirInstSolicitante(id) { if (confirm('Excluir?')) { database.instituicoesSolicitantes = database.instituicoesSolicitantes.filter(i => i.id !== id); saveDB(); loadCadInstSolicitante(); } }
+        function limparFormInstSolicitante() { document.getElementById('instSolicitanteForm').reset(); document.getElementById('instSolicitanteId').value = ''; }
+
+        function loadCadParticipante() { document.getElementById('participanteTableBody').innerHTML = database.participantes.map(p => `<tr><td>${p.id}</td><td>${p.nome}</td><td>${p.sigla||'-'}</td><td class="actions-cell"><button class="icon-btn edit" onclick="editarParticipante(${p.id})"><i class="fas fa-edit"></i></button><button class="icon-btn delete" onclick="excluirParticipante(${p.id})"><i class="fas fa-trash"></i></button></td></tr>`).join(''); }
+        function handleSaveParticipante(e) { e.preventDefault(); const id = document.getElementById('participanteId').value; const nome = document.getElementById('participanteNome').value; const sigla = document.getElementById('participanteSigla').value; if (id) { const idx = database.participantes.findIndex(p => p.id === parseInt(id)); if (idx !== -1) database.participantes[idx] = { ...database.participantes[idx], nome, sigla }; } else { database.participantes.push({ id: database.participantes.length > 0 ? Math.max(...database.participantes.map(p => p.id)) + 1 : 1, nome, sigla }); } saveDB(); limparFormParticipante(); loadCadParticipante(); alert('Salvo!'); }
+        function editarParticipante(id) { const p = database.participantes.find(x => x.id === id); if (!p) return; document.getElementById('participanteId').value = p.id; document.getElementById('participanteNome').value = p.nome; document.getElementById('participanteSigla').value = p.sigla || ''; }
+        function excluirParticipante(id) { if (confirm('Excluir?')) { database.participantes = database.participantes.filter(p => p.id !== id); saveDB(); loadCadParticipante(); } }
+        function limparFormParticipante() { document.getElementById('participanteForm').reset(); document.getElementById('participanteId').value = ''; }
+
+        function loadCadFonteFinanciadora() { document.getElementById('fonteFinanciadoraTableBody').innerHTML = database.fontesFinanciadoras.map(f => `<tr><td>${f.id}</td><td>${f.nome}</td><td>${f.tipo||'-'}</td><td class="actions-cell"><button class="icon-btn edit" onclick="editarFonteFinanciadora(${f.id})"><i class="fas fa-edit"></i></button><button class="icon-btn delete" onclick="excluirFonteFinanciadora(${f.id})"><i class="fas fa-trash"></i></button></td></tr>`).join(''); }
+        function handleSaveFonteFinanciadora(e) { e.preventDefault(); const id = document.getElementById('fonteFinanciadoraId').value; const nome = document.getElementById('fonteFinanciadoraNome').value; const tipo = document.getElementById('fonteFinanciadoraTipo').value; if (id) { const idx = database.fontesFinanciadoras.findIndex(f => f.id === parseInt(id)); if (idx !== -1) database.fontesFinanciadoras[idx] = { ...database.fontesFinanciadoras[idx], nome, tipo }; } else { database.fontesFinanciadoras.push({ id: database.fontesFinanciadoras.length > 0 ? Math.max(...database.fontesFinanciadoras.map(f => f.id)) + 1 : 1, nome, tipo }); } saveDB(); limparFormFonteFinanciadora(); loadCadFonteFinanciadora(); alert('Salvo!'); }
+        function editarFonteFinanciadora(id) { const f = database.fontesFinanciadoras.find(x => x.id === id); if (!f) return; document.getElementById('fonteFinanciadoraId').value = f.id; document.getElementById('fonteFinanciadoraNome').value = f.nome; document.getElementById('fonteFinanciadoraTipo').value = f.tipo || ''; }
+        function excluirFonteFinanciadora(id) { if (confirm('Excluir?')) { database.fontesFinanciadoras = database.fontesFinanciadoras.filter(f => f.id !== id); saveDB(); loadCadFonteFinanciadora(); } }
+        function limparFormFonteFinanciadora() { document.getElementById('fonteFinanciadoraForm').reset(); document.getElementById('fonteFinanciadoraId').value = ''; }
+
+        function loadCadAlinhamento() { document.getElementById('alinhamentoTableBody').innerHTML = database.alinhamentos.map(a => `<tr><td>${a.id}</td><td>${a.descricao}</td><td>${a.objetivo||'-'}</td><td class="actions-cell"><button class="icon-btn edit" onclick="editarAlinhamento(${a.id})"><i class="fas fa-edit"></i></button><button class="icon-btn delete" onclick="excluirAlinhamento(${a.id})"><i class="fas fa-trash"></i></button></td></tr>`).join(''); }
+        function handleSaveAlinhamento(e) { e.preventDefault(); const id = document.getElementById('alinhamentoId').value; const descricao = document.getElementById('alinhamentoDescricao').value; const objetivo = document.getElementById('alinhamentoObjetivo').value; if (id) { const idx = database.alinhamentos.findIndex(a => a.id === parseInt(id)); if (idx !== -1) database.alinhamentos[idx] = { ...database.alinhamentos[idx], descricao, objetivo }; } else { database.alinhamentos.push({ id: database.alinhamentos.length > 0 ? Math.max(...database.alinhamentos.map(a => a.id)) + 1 : 1, descricao, objetivo }); } saveDB(); limparFormAlinhamento(); loadCadAlinhamento(); alert('Salvo!'); }
+        function editarAlinhamento(id) { const a = database.alinhamentos.find(x => x.id === id); if (!a) return; document.getElementById('alinhamentoId').value = a.id; document.getElementById('alinhamentoDescricao').value = a.descricao; document.getElementById('alinhamentoObjetivo').value = a.objetivo || ''; }
+        function excluirAlinhamento(id) { if (confirm('Excluir?')) { database.alinhamentos = database.alinhamentos.filter(a => a.id !== id); saveDB(); loadCadAlinhamento(); } }
+        function limparFormAlinhamento() { document.getElementById('alinhamentoForm').reset(); document.getElementById('alinhamentoId').value = ''; }
+
+        // PDF COMPLETO
+        function exportarPDF(id) {
+            const p = database.propostas.find(x => x.id === id);
+            if (!p) return;
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            const pw = doc.internal.pageSize.getWidth();
+            const m = 15;
+            let y = 15;
+
+            const addPage = () => { doc.addPage(); y = 15; };
+            const checkPage = (needed = 30) => { if (y + needed > 280) addPage(); };
+
+            // Cabeçalho
+            doc.setFontSize(16); doc.setTextColor(27, 94, 32);
+            doc.text('GESTÃO DE TERMO DE INTENÇÃO DE PROJETOS (TIP)', pw/2, y, {align:'center'}); y += 10;
+
+            doc.setFontSize(12); doc.setTextColor(13, 71, 161);
+            const titleLines = doc.splitTextToSize(p.titulo, pw - 2*m);
+            doc.text(titleLines, pw/2, y, {align:'center'}); y += titleLines.length * 5 + 5;
+
+            doc.setFontSize(10); doc.setTextColor(198, 40, 40);
+            doc.text(`Status: ${p.status}`, pw/2, y, {align:'center'}); y += 5;
+
+            doc.setFontSize(8); doc.setTextColor(100);
+            doc.text(`TIP Nº ${p.id} | Criado em: ${p.dataCriacao}`, pw/2, y, {align:'center'}); y += 8;
+
+            doc.setDrawColor(76, 175, 80); doc.setLineWidth(0.5);
+            doc.line(m, y, pw-m, y); y += 8;
+
+            // Dados Básicos
+            doc.setFontSize(11); doc.setTextColor(27, 94, 32);
+            doc.text('DADOS BÁSICOS DA PROPOSTA', pw/2, y, {align:'center'}); y += 6;
+
+            doc.setFontSize(9); doc.setTextColor(51, 51, 51);
+            const dadosBasicos = [
+                ['Solicitante:', p.solicitante],
+                ['Instituição Solicitante:', p.instSolicitante],
+                ['Alinhamento Estratégico:', p.alinhamento],
+                ['Prazo de Execução:', `${p.prazo} meses`]
+            ];
+            dadosBasicos.forEach(([label, value]) => {
+                doc.setFont(undefined, 'bold'); doc.text(label, m, y);
+                doc.setFont(undefined, 'normal'); doc.text(value || '', m + 45, y);
+                y += 5;
+            });
+
+            y += 3;
+            doc.setFont(undefined, 'bold'); doc.text('Objetivo:', m, y); y += 4;
+            doc.setFont(undefined, 'normal');
+            const objLines = doc.splitTextToSize(p.objetivo || '', pw - 2*m);
+            doc.text(objLines, m, y); y += objLines.length * 4 + 3;
+
+            doc.setFont(undefined, 'bold'); doc.text('Problemas/Oportunidades:', m, y); y += 4;
+            doc.setFont(undefined, 'normal');
+            const probLines = doc.splitTextToSize(p.problemas || '', pw - 2*m);
+            doc.text(probLines, m, y); y += probLines.length * 4 + 6;
+
+            // Resultados
+            checkPage(40);
+            doc.setFontSize(11); doc.setTextColor(27, 94, 32);
+            doc.text('PRINCIPAIS RESULTADOS A SEREM ENTREGUES', pw/2, y, {align:'center'}); y += 5;
+
+            if (p.resultados?.length)            // Resultados
+            checkPage(40);
+            doc.setFontSize(11); doc.setTextColor(27, 94, 32);
+            doc.text('PRINCIPAIS RESULTADOS A SEREM ENTREGUES', pw/2, y, {align:'center'}); y += 5;
+
+            if (p.resultados?.length) {
+                doc.autoTable({
+                    startY: y,
+                    head: [['Tipo Resultado', 'TRL', 'Descrição', 'Benefícios', 'Mês Entrega']],
+                    body: p.resultados.map(r => [r.tipo || '', r.trl || '', r.descricao || '', r.beneficios || '', r.mesEntrega || '']),
+                    theme: 'grid',
+                    headStyles: { fillColor: [27, 94, 32], fontSize: 8, fontStyle: 'bold' },
+                    styles: { fontSize: 7, cellPadding: 2 },
+                    margin: { left: m, right: m },
+                    columnStyles: { 0: {cellWidth: 25}, 1: {cellWidth: 15}, 2: {cellWidth: 50}, 3: {cellWidth: 50}, 4: {cellWidth: 20} }
+                });
+                y = doc.lastAutoTable.finalY + 8;
+            } else {
+                doc.setFontSize(9); doc.setTextColor(100);
+                doc.text('Nenhum resultado cadastrado.', m, y); y += 8;
+            }
+
+            // Instituições Participantes
+            checkPage(40);
+            doc.setFontSize(11); doc.setTextColor(27, 94, 32);
+            doc.text('INSTITUIÇÕES PARTICIPANTES PREVISTAS', pw/2, y, {align:'center'}); y += 5;
+
+            if (p.instituicoes?.length) {
+                doc.autoTable({
+                    startY: y,
+                    head: [['Instituição Participante', 'Responsabilidades no Projeto']],
+                    body: p.instituicoes.map(i => [i.instituicao || '', i.responsabilidades || '']),
+                    theme: 'grid',
+                    headStyles: { fillColor: [13, 71, 161], fontSize: 8, fontStyle: 'bold' },
+                    styles: { fontSize: 7, cellPadding: 2 },
+                    margin: { left: m, right: m }
+                });
+                y = doc.lastAutoTable.finalY + 8;
+            } else {
+                doc.setFontSize(9); doc.setTextColor(100);
+                doc.text('Nenhuma instituição cadastrada.', m, y); y += 8;
+            }
+
+            // Orçamento
+            checkPage(40);
+            doc.setFontSize(11); doc.setTextColor(27, 94, 32);
+            doc.text('ORÇAMENTO E FONTES DE RECURSOS', pw/2, y, {align:'center'}); y += 5;
+
+            if (p.orcamento?.length) {
+                const totalOrcamento = p.orcamento.reduce((sum, o) => sum + parseFloat(o.valor || 0), 0);
+                doc.autoTable({
+                    startY: y,
+                    head: [['Fonte Financiadora', 'Valor Estimado (R$)', '%', 'Já tem Edital?']],
+                    body: p.orcamento.map(o => [
+                        o.fonte || '',
+                        'R$ ' + parseFloat(o.valor || 0).toLocaleString('pt-BR', {minimumFractionDigits: 2}),
+                        (o.percentual || '0') + '%',
+                        o.edital || ''
+                    ]),
+                    foot: [['TOTAL', 'R$ ' + totalOrcamento.toLocaleString('pt-BR', {minimumFractionDigits: 2}), '100%', '-']],
+                    theme: 'grid',
+                    headStyles: { fillColor: [239, 108, 0], fontSize: 8, fontStyle: 'bold' },
+                    footStyles: { fillColor: [240, 240, 240], fontStyle: 'bold', fontSize: 8 },
+                    styles: { fontSize: 7, cellPadding: 2 },
+                    margin: { left: m, right: m }
+                });
+                y = doc.lastAutoTable.finalY + 8;
+            } else {
+                doc.setFontSize(9); doc.setTextColor(100);
+                doc.text('Nenhum orçamento cadastrado.', m, y); y += 8;
+            }
+
+            // Riscos
+            checkPage(40);
+            doc.setFontSize(11); doc.setTextColor(27, 94, 32);
+            doc.text('ANÁLISE DE RISCOS', pw/2, y, {align:'center'}); y += 5;
+
+            if (p.riscos?.length) {
+                doc.autoTable({
+                    startY: y,
+                    head: [['Descrição do Risco', 'Probabilidade', 'Impacto', 'Resposta']],
+                    body: p.riscos.map(r => [r.descricao || '', r.probabilidade || '', r.impacto || '', r.resposta || '']),
+                    theme: 'grid',
+                    headStyles: { fillColor: [198, 40, 40], fontSize: 8, fontStyle: 'bold', textColor: [255, 255, 255] },
+                    styles: { fontSize: 7, cellPadding: 2 },
+                    margin: { left: m, right: m },
+                    columnStyles: { 0: {cellWidth: 70}, 1: {cellWidth: 30}, 2: {cellWidth: 30}, 3: {cellWidth: 30} }
+                });
+                y = doc.lastAutoTable.finalY + 8;
+            } else {
+                doc.setFontSize(9); doc.setTextColor(100);
+                doc.text('Nenhum risco cadastrado.', m, y); y += 8;
+            }
+
+            // Equipe
+            checkPage(30);
+            doc.setFontSize(11); doc.setTextColor(27, 94, 32);
+            doc.text('EQUIPE DO PROJETO', pw/2, y, {align:'center'}); y += 5;
+
+            const equipeNomes = p.equipe?.map(eId => {
+                const user = database.usuarios.find(u => u.id === eId);
+                return user ? [user.nome, user.perfis.join(', ')] : null;
+            }).filter(e => e) || [];
+
+            if (equipeNomes.length) {
+                doc.autoTable({
+                    startY: y,
+                    head: [['Nome do Membro', 'Perfil']],
+                    body: equipeNomes,
+                    theme: 'grid',
+                    headStyles: { fillColor: [21, 101, 192], fontSize: 8, fontStyle: 'bold' },
+                    styles: { fontSize: 7, cellPadding: 2 },
+                    margin: { left: m, right: m }
+                });
+                y = doc.lastAutoTable.finalY + 8;
+            } else {
+                doc.setFontSize(9); doc.setTextColor(100);
+                doc.text('Nenhum membro cadastrado na equipe.', m, y); y += 8;
+            }
+
+            // Pareceres
+            if (p.pareceres?.gestor || p.pareceres?.adhoc?.length) {
+                checkPage(50);
+                doc.setFontSize(11); doc.setTextColor(27, 94, 32);
+                doc.text('PARECERES', pw/2, y, {align:'center'}); y += 6;
+
+                if (p.pareceres.gestor) {
+                    checkPage(30);
+                    doc.setFontSize(10); doc.setTextColor(13, 71, 161);
+                    doc.text('Parecer do Gestor', m, y); y += 5;
+
+                    doc.setFontSize(8); doc.setTextColor(51, 51, 51);
+                    const parecerGestorLines = doc.splitTextToSize(p.pareceres.gestor.texto || '', pw - 2*m);
+                    doc.text(parecerGestorLines, m, y); y += parecerGestorLines.length * 3.5 + 3;
+
+                    doc.setFontSize(7); doc.setTextColor(100);
+                    doc.text(`Decisão: ${p.pareceres.gestor.decisao} | Por: ${p.pareceres.gestor.usuario} | Data: ${p.pareceres.gestor.data}`, m, y);
+                    y += 8;
+                }
+
+                if (p.pareceres.adhoc?.length) {
+                    p.pareceres.adhoc.forEach((par, idx) => {
+                        checkPage(30);
+                        doc.setFontSize(10); doc.setTextColor(106, 27, 154);
+                        doc.text(`Parecer Ad Hoc ${idx + 1}`, m, y); y += 5;
+
+                        doc.setFontSize(8); doc.setTextColor(51, 51, 51);
+                        const parecerAdHocLines = doc.splitTextToSize(par.texto || '', pw - 2*m);
+                        doc.text(parecerAdHocLines, m, y); y += parecerAdHocLines.length * 3.5 + 3;
+
+                        doc.setFontSize(7); doc.setTextColor(100);
+                        doc.text(`Decisão: ${par.decisao} | Por: ${par.usuario} | Data: ${par.data}`, m, y);
+                        y += 8;
+                    });
+                }
+            }
+
+            // Histórico de Tramitação
+            checkPage(40);
+            doc.setFontSize(11); doc.setTextColor(27, 94, 32);
+            doc.text('HISTÓRICO DE TRAMITAÇÃO', pw/2, y, {align:'center'}); y += 5;
+
+            if (p.historico?.length) {
+                doc.autoTable({
+                    startY: y,
+                    head: [['Data/Hora', 'Status', 'Localização', 'Usuário']],
+                    body: p.historico.map(h => [h.data || '', h.status || '', h.localizacao || '', h.usuario || '']),
+                    theme: 'grid',
+                    headStyles: { fillColor: [46, 125, 50], fontSize: 8, fontStyle: 'bold' },
+                    styles: { fontSize: 7, cellPadding: 2 },
+                    margin: { left: m, right: m }
+                });
+                y = doc.lastAutoTable.finalY + 8;
+            }
+
+            // Rodapé em todas as páginas
+            const totalPages = doc.internal.getNumberOfPages();
+            for (let i = 1; i <= totalPages; i++) {
+                doc.setPage(i);
+                doc.setFontSize(7);
+                doc.setTextColor(128, 128, 128);
+                doc.text(`Página ${i} de ${totalPages}`, pw / 2, 292, { align: 'center' });
+                doc.text(`Gerado em: ${new Date().toLocaleString('pt-BR')}`, m, 292);
+                doc.text('Sistema de Gestão de TIP', pw - m, 292, { align: 'right' });
+                
+                // Linha separadora do rodapé
+                doc.setDrawColor(200, 200, 200);
+                doc.setLineWidth(0.3);
+                doc.line(m, 288, pw - m, 288);
+            }
+
+            // Salvar PDF
+            const nomeArquivo = `TIP_${p.id}_${p.titulo.substring(0, 30).replace(/[^a-zA-Z0-9]/g, '_')}.pdf`;
+            doc.save(nomeArquivo);
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
